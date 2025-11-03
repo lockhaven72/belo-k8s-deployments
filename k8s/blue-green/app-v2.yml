@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-green
+  namespace: blue-green
+  labels:
+    app: demo
+    version: green
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo
+      version: green
+  template:
+    metadata:
+      labels:
+        app: demo
+        version: green
+    spec:
+      containers:
+      - name: demo
+        image: nginx
+        ports:
+        - containerPort: 80
+        env:
+        - name: APP_VERSION
+          value: "Green"
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: html
+        configMap:
+          name: green-html
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: green-html
+  namespace: blue-green
+data:
+  index.html: |
+    <html><body style="background-color:lightgreen;">
+    <h1>GREEN Version</h1>
+    </body></html>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-green
+  namespace: blue-green
+spec:
+  selector:
+    app: demo
+    version: green
+  ports:
+  - port: 80
+    targetPort: 80
